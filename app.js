@@ -15,6 +15,33 @@ let doctorCounter  = 200;
 let apptCounter    = 3000;
 let queueCounter   = 1;
 
+// ── LocalStorage ─────────────────────────────────────────────
+function saveToStorage() {
+  localStorage.setItem('mc_patients',  JSON.stringify(patientList.toArray()));
+  localStorage.setItem('mc_doctors',   JSON.stringify(doctorTable.getAll()));
+  localStorage.setItem('mc_appts',     JSON.stringify(apptTree.toArray()));
+  localStorage.setItem('mc_queue',     JSON.stringify(opdQueue.toArray()));
+  localStorage.setItem('mc_stack',     JSON.stringify(servedStack.toArray()));
+  localStorage.setItem('mc_counters',  JSON.stringify({ patientCounter, doctorCounter, apptCounter, queueCounter }));
+}
+
+function loadFromStorage() {
+  const raw = localStorage.getItem('mc_patients');
+  if (!raw) return false;
+  const counters = JSON.parse(localStorage.getItem('mc_counters') || '{}');
+  if (counters.patientCounter)  patientCounter  = counters.patientCounter;
+  if (counters.doctorCounter)   doctorCounter   = counters.doctorCounter;
+  if (counters.apptCounter)     apptCounter     = counters.apptCounter;
+  if (counters.queueCounter)    queueCounter    = counters.queueCounter;
+  JSON.parse(raw).forEach(p => patientList.append(p));
+  JSON.parse(localStorage.getItem('mc_doctors') || '[]').forEach(d => doctorTable.set(d.id, d));
+  JSON.parse(localStorage.getItem('mc_appts')   || '[]').forEach(a => apptTree.insert(a));
+  JSON.parse(localStorage.getItem('mc_queue')   || '[]').forEach(q => opdQueue.enqueue(q));
+  // stack is stored top-first, restore in reverse so push order is correct
+  JSON.parse(localStorage.getItem('mc_stack')   || '[]').reverse().forEach(s => servedStack.push(s));
+  return true;
+}
+
 // ── Seed Sample Data ─────────────────────────────────────────
 function seedData() {
   // Doctors
@@ -125,6 +152,7 @@ function renderPatients() {
       <td>${sanitize(p.disease)}</td>
       <td>${sanitize(p.doctor)}</td>
       <td style="display:flex;gap:6px">
+        <button class="btn-sm edit" onclick="openEditPatient(${sanitize(p.id)})">Edit</button>
         <button class="btn-sm" onclick="deletePatient(${sanitize(p.id)})">Delete</button>
       </td>
     </tr>`).join('');
@@ -144,6 +172,7 @@ function addPatient() {
   }
   const patient = { id: ++patientCounter, name, age: +age, blood, disease, doctor, contact };
   patientList.append(patient);  // DLL append — O(1)
+  saveToStorage();
   renderPatients();
   renderDashboard();
   closeModal('modal-add-patient');
@@ -151,9 +180,44 @@ function addPatient() {
   toast(`Patient ${name} registered (P-${patientCounter})`, 'ok');
 }
 
+function openEditPatient(id) {
+  const p = patientList.toArray().find(x => x.id === id);
+  if (!p) return;
+  populateDropdowns();
+  el('ep-id').value      = p.id;
+  el('ep-name').value    = p.name;
+  el('ep-age').value     = p.age;
+  el('ep-blood').value   = p.blood;
+  el('ep-disease').value = p.disease;
+  el('ep-contact').value = p.contact;
+  // pre-select doctor
+  const docSel = el('ep-doctor');
+  [...docSel.options].forEach(o => { if (o.value === p.doctor) o.selected = true; });
+  document.getElementById('modal-edit-patient').classList.add('open');
+}
+
+function saveEditPatient() {
+  const id      = +el('ep-id').value;
+  const name    = el('ep-name').value.trim();
+  const age     = el('ep-age').value.trim();
+  const blood   = el('ep-blood').value;
+  const disease = el('ep-disease').value.trim();
+  const doctor  = el('ep-doctor').value;
+  const contact = el('ep-contact').value.trim();
+  if (!name || !age || !blood || !disease || !doctor) {
+    modalToast('ep-toast', '\u2715 Please fill all required fields', 'err'); return;
+  }
+  patientList.updateById(id, { name, age: +age, blood, disease, doctor, contact });
+  saveToStorage();
+  renderPatients(); renderDashboard();
+  closeModal('modal-edit-patient');
+  toast(`Patient ${name} updated`, 'ok');
+}
+
 async function deletePatient(id) {
   if (!await showConfirm('Delete this patient?')) return;
   patientList.deleteById(id);  // DLL delete — O(n)
+  saveToStorage();
   renderPatients(); renderDashboard();
   toast('Patient removed', 'info');
 }
@@ -174,6 +238,7 @@ function renderDoctors() {
         📞 ${sanitize(d.contact)}
       </div>
       <div class="doc-actions">
+        <button class="btn-sm edit" onclick="openEditDoctor(${sanitize(d.id)})">Edit</button>
         <button class="btn-sm" onclick="deleteDoctor(${sanitize(d.id)})">Delete</button>
       </div>
     </div>`).join('');
@@ -187,15 +252,44 @@ function addDoctor() {
   if (!name || !spec) { modalToast('d-toast', '✕ Name and specialization required', 'err'); return; }
   const doc = { id: ++doctorCounter, name, specialization: spec, exp: +exp||0, contact, days };
   doctorTable.set(doc.id, doc);  // Hash insert — O(1) avg
+  saveToStorage();
   renderDoctors(); renderDashboard();
   closeModal('modal-add-doctor');
   clearFields(['d-name','d-spec','d-exp','d-contact','d-days']);
   toast(`Dr. record added (Hash key: ${doctorTable._hash(doc.id)})`, 'ok');
 }
 
+function openEditDoctor(id) {
+  const d = doctorTable.get(id);
+  if (!d) return;
+  el('ed-id').value      = d.id;
+  el('ed-name').value    = d.name;
+  el('ed-spec').value    = d.specialization;
+  el('ed-exp').value     = d.exp;
+  el('ed-contact').value = d.contact;
+  el('ed-days').value    = d.days;
+  document.getElementById('modal-edit-doctor').classList.add('open');
+}
+
+function saveEditDoctor() {
+  const id      = +el('ed-id').value;
+  const name    = el('ed-name').value.trim();
+  const spec    = el('ed-spec').value.trim();
+  const exp     = el('ed-exp').value.trim();
+  const contact = el('ed-contact').value.trim();
+  const days    = el('ed-days').value.trim();
+  if (!name || !spec) { modalToast('ed-toast', '\u2715 Name and specialization required', 'err'); return; }
+  doctorTable.set(id, { id, name, specialization: spec, exp: +exp||0, contact, days });
+  saveToStorage();
+  renderDoctors(); renderDashboard();
+  closeModal('modal-edit-doctor');
+  toast(`Dr. ${name} updated`, 'ok');
+}
+
 async function deleteDoctor(id) {
   if (!await showConfirm('Remove this doctor?')) return;
   doctorTable.delete(id);  // Hash delete — O(1) avg
+  saveToStorage();
   renderDoctors(); renderDashboard();
   toast('Doctor removed', 'info');
 }
@@ -227,6 +321,7 @@ function addAppointment() {
   }
   const appt = { id: ++apptCounter, patient, doctor, date, time, notes, status: 'Scheduled' };
   apptTree.insert(appt);  // BST insert — O(log n) avg
+  saveToStorage();
   renderAppointments(); renderDashboard();
   closeModal('modal-add-appt');
   clearFields(['a-patient','a-doctor','a-date','a-time','a-notes']);
@@ -235,6 +330,7 @@ function addAppointment() {
 
 function deleteAppt(id) {
   apptTree.deleteById(id);  // BST delete — O(log n) avg
+  saveToStorage();
   renderAppointments(); renderDashboard();
   toast('Appointment cancelled', 'info');
 }
@@ -274,6 +370,9 @@ function enqueue() {
   const priority = val('q-priority');
   if (!name) { modalToast('q-toast', '✕ Select a patient', 'err'); return; }
   opdQueue.enqueue({ qid: queueCounter++, name, reason: reason||'General', priority });
+  const order = { Emergency: 0, Urgent: 1, Normal: 2 };
+  opdQueue.items.sort((a, b) => order[a.priority] - order[b.priority]);
+  saveToStorage();
   renderQueue(); renderDashboard();
   closeModal('modal-enqueue');
   clearFields(['q-patient','q-reason','q-priority']);
@@ -285,6 +384,7 @@ function dequeue() {
   if (!served) { toast('Queue is empty!', 'err'); return; }
   served.servedAt = new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
   servedStack.push(served);  // Stack push — O(1)
+  saveToStorage();
   renderQueue(); renderDashboard();
   toast(`${served.name} served and moved to history`, 'ok');
 }
@@ -294,6 +394,7 @@ function undoServed() {
   if (!undone) { toast('No history to undo!', 'err'); return; }
   delete undone.servedAt;
   opdQueue.items.unshift(undone);  // Re-add to front of queue
+  saveToStorage();
   renderQueue(); renderDashboard();
   toast(`${undone.name} moved back to queue`, 'info');
 }
@@ -530,6 +631,17 @@ function updateBadges() {
   el('tb-queue').textContent           = opdQueue.size;
 }
 
+// ── Dark Mode ─────────────────────────────────────────────────
+function toggleDark() {
+  const isDark = document.body.classList.toggle('dark');
+  el('dark-toggle').textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('mc_dark', isDark ? '1' : '0');
+}
+if (localStorage.getItem('mc_dark') === '1') {
+  document.body.classList.add('dark');
+  document.addEventListener('DOMContentLoaded', () => { el('dark-toggle').textContent = '☀️'; });
+}
+
 // ── Clock & Date ──────────────────────────────────────────────
 function updateClock() {
   const now = new Date();
@@ -540,5 +652,5 @@ setInterval(updateClock, 1000);
 updateClock();
 
 // ── Init ──────────────────────────────────────────────────────
-seedData();
+if (!loadFromStorage()) seedData();
 renderDashboard();

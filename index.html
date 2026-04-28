@@ -78,6 +78,7 @@
           <span id="tb-queue">0</span> In Queue
         </div>
         <div class="topbar-date" id="topbarDate"></div>
+        <button class="btn-dark-toggle" id="dark-toggle" onclick="toggleDark()">🌙</button>
       </div>
     </header>
 
@@ -351,15 +352,57 @@
     </div>
   </div>
 
-  <!-- Confirm Dialog -->
-  <div class="modal-overlay" id="modal-confirm">
-    <div class="modal" style="max-width:380px">
-      <div class="modal-head" id="confirm-title">Confirm</div>
-      <div class="modal-body" id="confirm-msg" style="padding:1.2rem 1.5rem"></div>
-      <div class="modal-foot">
-        <button class="btn-outline" onclick="_confirmResolve(false)">Cancel</button>
-        <button class="btn-primary" onclick="_confirmResolve(true)">Confirm</button>
+  <!-- Edit Patient -->
+  <div class="modal-overlay" id="modal-edit-patient">
+    <div class="modal">
+      <div class="modal-head">Edit Patient <button class="modal-close" onclick="closeModal('modal-edit-patient')">✕</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="ep-id"/>
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" id="ep-name"/></div>
+          <div class="field"><label>Age</label><input type="number" id="ep-age" min="1" max="120"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Blood Group</label>
+            <select id="ep-blood">
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </div>
+          <div class="field"><label>Assign Doctor</label><select id="ep-doctor"></select></div>
+        </div>
+        <div class="field"><label>Disease / Complaint</label><input type="text" id="ep-disease"/></div>
+        <div class="field"><label>Contact Number</label><input type="text" id="ep-contact"/></div>
       </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('modal-edit-patient')">Cancel</button>
+        <button class="btn-primary" onclick="saveEditPatient()">Save Changes</button>
+      </div>
+      <div class="modal-toast" id="ep-toast"></div>
+    </div>
+  </div>
+
+  <!-- Edit Doctor -->
+  <div class="modal-overlay" id="modal-edit-doctor">
+    <div class="modal">
+      <div class="modal-head">Edit Doctor <button class="modal-close" onclick="closeModal('modal-edit-doctor')">✕</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="ed-id"/>
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" id="ed-name"/></div>
+          <div class="field"><label>Specialization</label><input type="text" id="ed-spec"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Experience (years)</label><input type="number" id="ed-exp" min="0"/></div>
+          <div class="field"><label>Contact</label><input type="text" id="ed-contact"/></div>
+        </div>
+        <div class="field"><label>Available Days</label><input type="text" id="ed-days"/></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('modal-edit-doctor')">Cancel</button>
+        <button class="btn-primary" onclick="saveEditDoctor()">Save Changes</button>
+      </div>
+      <div class="modal-toast" id="ed-toast"></div>
     </div>
   </div>
 

@@ -38,6 +38,14 @@ class DoublyLinkedList {
     }
     return false;
   }
+  updateById(id, newData) {
+    let cur = this.head;
+    while (cur) {
+      if (cur.data.id === id) { cur.data = { ...cur.data, ...newData }; return true; }
+      cur = cur.next;
+    }
+    return false;
+  }
   toArray() {
     const arr = [];
     let cur = this.head;
