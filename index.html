@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediCore — Hospital Management System</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Subtle background texture -->
+  <div class="bg-texture"></div>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">✚</div>
+      <div>
+        <div class="brand-name">MediCore</div>
+        <div class="brand-sub">Hospital Management</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">Modules</div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="dashboard">
+        <span class="nav-ico">⊞</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="patients">
+        <span class="nav-ico">♡</span><span>Patients</span>
+        <span class="nav-badge" id="badge-patients">0</span>
+      </button>
+      <button class="nav-item" data-page="doctors">
+        <span class="nav-ico">✚</span><span>Doctors</span>
+        <span class="nav-badge" id="badge-doctors">0</span>
+      </button>
+      <button class="nav-item" data-page="appointments">
+        <span class="nav-ico">◷</span><span>Appointments</span>
+        <span class="nav-badge" id="badge-appointments">0</span>
+      </button>
+      <button class="nav-item" data-page="queue">
+        <span class="nav-ico">≡</span><span>OPD Queue</span>
+      </button>
+      <button class="nav-item" data-page="search">
+        <span class="nav-ico">◎</span><span>Search</span>
+      </button>
+      <button class="nav-item" data-page="ds-view">
+        <span class="nav-ico">⬡</span><span>DS Visualizer</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-section-label" style="margin-top:auto">Data Structures</div>
+    <div class="ds-pills">
+      <span class="ds-pill">Linked List</span>
+      <span class="ds-pill">Stack</span>
+      <span class="ds-pill">Queue</span>
+      <span class="ds-pill">BST</span>
+      <span class="ds-pill">Hash Table</span>
+    </div>
+
+    <div class="sidebar-clock" id="sidebarClock"></div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-heading" id="pageHeading">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-stat">
+          <span id="tb-patients">0</span> Patients
+        </div>
+        <div class="topbar-stat">
+          <span id="tb-queue">0</span> In Queue
+        </div>
+        <div class="topbar-date" id="topbarDate"></div>
+      </div>
+    </header>
+
+    <!-- ── PAGES ── -->
+    <div class="page-container">
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card" style="--delay:0s">
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-value" id="stat-patients">0</div>
+            <div class="stat-note">Linked List</div>
+          </div>
+          <div class="stat-card" style="--delay:.07s">
+            <div class="stat-label">Total Doctors</div>
+            <div class="stat-value" id="stat-doctors">0</div>
+            <div class="stat-note">Hash Table</div>
+          </div>
+          <div class="stat-card" style="--delay:.14s">
+            <div class="stat-label">Appointments</div>
+            <div class="stat-value" id="stat-appointments">0</div>
+            <div class="stat-note">Binary Search Tree</div>
+          </div>
+          <div class="stat-card" style="--delay:.21s">
+            <div class="stat-label">OPD Queue</div>
+            <div class="stat-value" id="stat-queue">0</div>
+            <div class="stat-note">Queue (FIFO)</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-card" style="--delay:.28s">
+            <div class="dash-card-head">Recent Patients <span class="ds-tag">Linked List</span></div>
+            <div id="dash-recent-patients" class="dash-list"></div>
+          </div>
+          <div class="dash-card" style="--delay:.35s">
+            <div class="dash-card-head">OPD Queue Preview <span class="ds-tag">Queue</span></div>
+            <div id="dash-queue-preview" class="dash-list"></div>
+          </div>
+          <div class="dash-card" style="--delay:.42s">
+            <div class="dash-card-head">Upcoming Appointments <span class="ds-tag">BST</span></div>
+            <div id="dash-appointments" class="dash-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PATIENTS -->
+      <section class="page" id="page-patients">
+        <div class="page-toolbar">
+          <div class="toolbar-left">
+            <span class="ds-label-inline">Data Structure: <b>Doubly Linked List</b></span>
+          </div>
+          <button class="btn-primary" onclick="openModal('modal-add-patient')">+ Add Patient</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="patient-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Name</th><th>Age</th><th>Blood Group</th><th>Disease</th><th>Doctor</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="patient-tbody"></tbody>
+          </table>
+          <div class="empty-state" id="patient-empty">No patients registered yet.</div>
+        </div>
+      </section>
+
+      <!-- DOCTORS -->
+      <section class="page" id="page-doctors">
+        <div class="page-toolbar">
+          <div class="toolbar-left">
+            <span class="ds-label-inline">Data Structure: <b>Hash Table</b></span>
+          </div>
+          <button class="btn-primary" onclick="openModal('modal-add-doctor')">+ Add Doctor</button>
+        </div>
+        <div class="doctors-grid" id="doctors-grid"></div>
+        <div class="empty-state" id="doctor-empty">No doctors registered yet.</div>
+      </section>
+
+      <!-- APPOINTMENTS -->
+      <section class="page" id="page-appointments">
+        <div class="page-toolbar">
+          <div class="toolbar-left">
+            <span class="ds-label-inline">Data Structure: <b>Binary Search Tree (by date)</b></span>
+          </div>
+          <button class="btn-primary" onclick="openModal('modal-add-appt')">+ Book Appointment</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="appt-table">
+            <thead>
+              <tr><th>Appt ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="appt-tbody"></tbody>
+          </table>
+          <div class="empty-state" id="appt-empty">No appointments booked yet.</div>
+        </div>
+      </section>
+
+      <!-- OPD QUEUE -->
+      <section class="page" id="page-queue">
+        <div class="page-toolbar">
+          <div class="toolbar-left">
+            <span class="ds-label-inline">Data Structure: <b>Queue (FIFO) + Stack (History)</b></span>
+          </div>
+          <button class="btn-primary" onclick="openModal('modal-enqueue')">+ Add to Queue</button>
+        </div>
+        <div class="queue-layout">
+          <div class="queue-section">
+            <div class="queue-head">Current OPD Queue <span class="ds-tag">Queue</span></div>
+            <div id="queue-visual" class="queue-visual"></div>
+            <div class="empty-state" id="queue-empty">Queue is empty.</div>
+            <div class="queue-actions">
+              <button class="btn-accent" onclick="dequeue()">✓ Serve Next Patient</button>
+            </div>
+          </div>
+          <div class="queue-section">
+            <div class="queue-head">Served History <span class="ds-tag">Stack</span></div>
+            <div id="stack-visual" class="queue-visual"></div>
+            <div class="empty-state" id="stack-empty">No patients served yet.</div>
+            <div class="queue-actions">
+              <button class="btn-outline" onclick="undoServed()">↩ Undo Last Serve</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEARCH -->
+      <section class="page" id="page-search">
+        <div class="search-wrap">
+          <div class="ds-label-inline" style="margin-bottom:1rem">Data Structure: <b>BST Search + Hash Lookup</b></div>
+          <div class="search-bar-wrap">
+            <input type="text" id="search-input" class="search-bar" placeholder="Search by patient name, ID, or doctor..." oninput="liveSearch(this.value)"/>
+          </div>
+          <div id="search-results" class="search-results"></div>
+          <div class="empty-state" id="search-empty" style="display:none">No results found.</div>
+        </div>
+      </section>
+
+      <!-- DS VISUALIZER -->
+      <section class="page" id="page-ds-view">
+        <div class="ds-tabs">
+          <button class="ds-tab active" onclick="showDSTab('ll')">Linked List</button>
+          <button class="ds-tab" onclick="showDSTab('stack')">Stack</button>
+          <button class="ds-tab" onclick="showDSTab('queue')">Queue</button>
+          <button class="ds-tab" onclick="showDSTab('bst')">BST</button>
+          <button class="ds-tab" onclick="showDSTab('hash')">Hash Table</button>
+        </div>
+        <div id="ds-visual-area" class="ds-visual-area"></div>
+        <div class="ds-explain" id="ds-explain"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ── MODALS ── -->
+
+  <!-- Add Patient -->
+  <div class="modal-overlay" id="modal-add-patient">
+    <div class="modal">
+      <div class="modal-head">Add New Patient <button class="modal-close" onclick="closeModal('modal-add-patient')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" id="p-name" placeholder="e.g. Ramesh Kumar"/></div>
+          <div class="field"><label>Age</label><input type="number" id="p-age" placeholder="e.g. 35" min="1" max="120"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Blood Group</label>
+            <select id="p-blood">
+              <option value="">Select</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </div>
+          <div class="field"><label>Assign Doctor</label>
+            <select id="p-doctor"></select>
+          </div>
+        </div>
+        <div class="field"><label>Disease / Complaint</label><input type="text" id="p-disease" placeholder="e.g. Fever, Diabetes"/></div>
+        <div class="field"><label>Contact Number</label><input type="text" id="p-contact" placeholder="e.g. 9876543210"/></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('modal-add-patient')">Cancel</button>
+        <button class="btn-primary" onclick="addPatient()">Register Patient</button>
+      </div>
+      <div class="modal-toast" id="p-toast"></div>
+    </div>
+  </div>
+
+  <!-- Add Doctor -->
+  <div class="modal-overlay" id="modal-add-doctor">
+    <div class="modal">
+      <div class="modal-head">Add New Doctor <button class="modal-close" onclick="closeModal('modal-add-doctor')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" id="d-name" placeholder="e.g. Dr. Anita Sharma"/></div>
+          <div class="field"><label>Specialization</label><input type="text" id="d-spec" placeholder="e.g. Cardiologist"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Experience (years)</label><input type="number" id="d-exp" placeholder="e.g. 10" min="0"/></div>
+          <div class="field"><label>Contact</label><input type="text" id="d-contact" placeholder="e.g. 9876543210"/></div>
+        </div>
+        <div class="field"><label>Available Days</label><input type="text" id="d-days" placeholder="e.g. Mon, Wed, Fri"/></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('modal-add-doctor')">Cancel</button>
+        <button class="btn-primary" onclick="addDoctor()">Register Doctor</button>
+      </div>
+      <div class="modal-toast" id="d-toast"></div>
+    </div>
+  </div>
+
+  <!-- Book Appointment -->
+  <div class="modal-overlay" id="modal-add-appt">
+    <div class="modal">
+      <div class="modal-head">Book Appointment <button class="modal-close" onclick="closeModal('modal-add-appt')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="field"><label>Select Patient</label><select id="a-patient"></select></div>
+          <div class="field"><label>Select Doctor</label><select id="a-doctor"></select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Date</label><input type="date" id="a-date"/></div>
+          <div class="field"><label>Time</label><input type="time" id="a-time"/></div>
+        </div>
+        <div class="field"><label>Notes</label><input type="text" id="a-notes" placeholder="Optional notes"/></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('modal-add-appt')">Cancel</button>
+        <button class="btn-primary" onclick="addAppointment()">Book Appointment</button>
+      </div>
+      <div class="modal-toast" id="a-toast"></div>
+    </div>
+  </div>
+
+  <!-- Enqueue -->
+  <div class="modal-overlay" id="modal-enqueue">
+    <div class="modal">
+      <div class="modal-head">Add to OPD Queue <button class="modal-close" onclick="closeModal('modal-enqueue')">✕</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Select Patient</label><select id="q-patient"></select></div>
+        <div class="field"><label>Reason / Complaint</label><input type="text" id="q-reason" placeholder="e.g. Chest pain, routine checkup"/></div>
+        <div class="field"><label>Priority</label>
+          <select id="q-priority">
+            <option value="Normal">Normal</option>
+            <option value="Urgent">Urgent</option>
+            <option value="Emergency">Emergency</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('modal-enqueue')">Cancel</button>
+        <button class="btn-primary" onclick="enqueue()">Add to Queue</button>
+      </div>
+      <div class="modal-toast" id="q-toast"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="global-toast" id="global-toast"></div>
+
+  <!-- Confirm Dialog -->
+  <div class="modal-overlay" id="modal-confirm">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-head">Confirm</div>
+      <div class="modal-body" id="confirm-msg" style="padding:1.2rem 1.5rem"></div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="_confirmResolve(false)">Cancel</button>
+        <button class="btn-primary" onclick="_confirmResolve(true)">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Dialog -->
+  <div class="modal-overlay" id="modal-confirm">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-head" id="confirm-title">Confirm</div>
+      <div class="modal-body" id="confirm-msg" style="padding:1.2rem 1.5rem"></div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="_confirmResolve(false)">Cancel</button>
+        <button class="btn-primary" onclick="_confirmResolve(true)">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ds.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
