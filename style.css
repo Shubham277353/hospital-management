@@ -551,3 +551,480 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+.mobile-menu-btn,
+.sidebar-overlay {
+  display: none;
+}
+
+/* =========================================
+   SMALL DESKTOPS AND TABLETS
+========================================= */
+
+@media (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .data-table {
+    min-width: 650px;
+  }
+
+  .topbar-date {
+    display: none;
+  }
+
+  .dash-card,
+  .stat-card,
+  .queue-section,
+  .doctor-card {
+    min-width: 0;
+  }
+
+  .dash-row {
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 1024px) {
+  .dash-grid,
+  .queue-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topbar {
+    padding: 0.85rem 1.25rem;
+  }
+
+  .page-container {
+    padding: 1.25rem;
+  }
+
+  .topbar-right {
+    gap: 8px;
+  }
+}
+
+/* =========================================
+   MOBILE AND SMALL TABLETS
+========================================= */
+
+@media (max-width: 768px) {
+
+  /* Sidebar */
+
+  .sidebar {
+    width: min(260px, 85vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease,
+                visibility 0.25s;
+    animation: none;
+    overflow-y: auto;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 99;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease,
+                visibility 0.25s;
+  }
+
+  .sidebar-overlay.open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav-item {
+    min-height: 44px;
+  }
+
+  /* Main layout */
+
+  .main-wrap {
+    margin-left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-width: 0;
+  }
+
+  .page-container {
+    min-height: 0;
+    min-width: 0;
+    padding: 1rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* Topbar */
+
+  .topbar {
+    padding: 0.65rem 1rem;
+    gap: 10px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .topbar-right {
+    flex-shrink: 0;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    background: var(--bg3);
+    color: var(--text);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .page-heading {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .topbar-stat,
+  .topbar-date {
+    display: none;
+  }
+
+  .btn-dark-toggle {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Dashboard */
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .stat-card {
+    padding: 1rem;
+  }
+
+  .stat-value {
+    font-size: 30px;
+  }
+
+  .stat-note {
+    overflow-wrap: anywhere;
+  }
+
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .dash-card {
+    padding: 1rem;
+  }
+
+  .dash-card-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Tables */
+
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .data-table {
+    min-width: 650px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 10px;
+  }
+
+  /* Page toolbar */
+
+  .page-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .toolbar-left {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .btn-primary,
+  .btn-outline,
+  .btn-accent {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    min-height: 32px;
+  }
+
+  /* Doctors */
+
+  .doctors-grid {
+    grid-template-columns:
+      repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 12px;
+  }
+
+  .doctor-card {
+    overflow-wrap: anywhere;
+  }
+
+  .doc-actions {
+    flex-wrap: wrap;
+  }
+
+  /* OPD Queue */
+
+  .queue-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .queue-section {
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .queue-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Search */
+
+  .search-wrap {
+    width: 100%;
+  }
+
+  .search-bar {
+    font-size: 16px;
+  }
+
+  .search-result-card {
+    overflow-wrap: anywhere;
+  }
+
+  /* Data structure visualizer */
+
+  .ds-tabs {
+    gap: 6px;
+  }
+
+  .ds-tab {
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+
+  .ds-visual-area {
+    padding: 1rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow: auto;
+    justify-content: flex-start;
+  }
+
+  .ds-visual-area > svg {
+    flex-shrink: 0;
+  }
+
+  .ds-node {
+    flex-shrink: 0;
+  }
+
+  .hash-row,
+  .hash-val {
+    min-width: 0;
+  }
+
+  .hash-val {
+    overflow-wrap: anywhere;
+  }
+
+  .ds-explain {
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* Modals */
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+
+  .modal-head,
+  .modal-body,
+  .modal-foot {
+    padding: 1rem;
+  }
+
+  .modal-foot {
+    flex-wrap: wrap;
+  }
+
+  .modal-close {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  /* Forms */
+
+  .field,
+  .field input,
+  .field select {
+    min-width: 0;
+  }
+
+  .field input,
+  .field select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  /* Toast notifications */
+
+  .global-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    max-width: none;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
+
+@media (max-width: 480px) {
+
+  .page-container {
+    padding: 0.75rem;
+  }
+
+  .topbar {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .page-heading {
+    font-size: 18px;
+  }
+
+  .stat-card {
+    padding: 0.85rem;
+  }
+
+  .stat-value {
+    font-size: 28px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .stat-note {
+    font-size: 9px;
+  }
+
+  .page-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-toolbar > .btn-primary,
+  .page-toolbar > .btn-outline,
+  .page-toolbar > .btn-accent {
+    width: 100%;
+  }
+
+  .doctors-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .modal-foot button {
+    flex: 1 1 auto;
+  }
+
+  .queue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ds-tab {
+    flex: 1 1 auto;
+  }
+}
+
+/* Very narrow screens */
+
+@media (max-width: 340px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Respect reduced motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar-overlay {
+    transition: none;
+  }
+}
+
