@@ -654,3 +654,73 @@ updateClock();
 // ── Init ──────────────────────────────────────────────────────
 if (!loadFromStorage()) seedData();
 renderDashboard();
+
+
+// =========================================
+// MOBILE SIDEBAR NAVIGATION
+// =========================================
+
+const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+const mobileSidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+function openMobileSidebar() {
+  mobileSidebar.classList.add("open");
+  sidebarOverlay.classList.add("open");
+
+  mobileMenuBtn.setAttribute("aria-expanded", "true");
+  mobileMenuBtn.setAttribute("aria-label", "Close navigation");
+
+  mobileSidebar.querySelector(".nav-item.active")?.focus();
+}
+
+function closeMobileSidebar(restoreFocus = true) {
+  const wasOpen = mobileSidebar.classList.contains("open");
+
+  mobileSidebar.classList.remove("open");
+  sidebarOverlay.classList.remove("open");
+
+  mobileMenuBtn.setAttribute("aria-expanded", "false");
+  mobileMenuBtn.setAttribute("aria-label", "Open navigation");
+
+  if (wasOpen && restoreFocus) {
+    mobileMenuBtn.focus();
+  }
+}
+
+// Toggle sidebar on hamburger click
+mobileMenuBtn.addEventListener("click", () => {
+  if (mobileSidebar.classList.contains("open")) {
+    closeMobileSidebar();
+  } else {
+    openMobileSidebar();
+  }
+});
+
+// Close sidebar when clicking outside
+sidebarOverlay.addEventListener("click", () => {
+  closeMobileSidebar();
+});
+
+// Close sidebar after selecting a page
+document.querySelectorAll(".nav-item").forEach((item) => {
+  item.addEventListener("click", () => {
+    closeMobileSidebar();
+  });
+});
+
+// Close sidebar when pressing Escape
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeMobileSidebar();
+  }
+});
+
+// Reset sidebar when switching to desktop
+const mobileBreakpoint = window.matchMedia("(max-width: 768px)");
+
+mobileBreakpoint.addEventListener("change", (event) => {
+  if (!event.matches) {
+    closeMobileSidebar(false);
+  }
+});
